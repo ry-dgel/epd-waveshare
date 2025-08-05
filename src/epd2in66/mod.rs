@@ -74,7 +74,7 @@ where
         //The memory indexing of this display seems very weird,
         //So I've moved some calculations into the following functions
         //To make using them more straightforward.
-        self.set_ram_area(spi, delay, 0, 0, WIDTH, HEIGHT)?;
+        self.set_ram_area(spi, delay, 0, 0, WIDTH - 1, HEIGHT - 1)?;
         self.set_ram_counter(spi, delay, 0, 0)?;
         // self.interface
         //     .cmd_with_data(spi, Command::BorderWaveformControl, &[0x05])?;
@@ -284,7 +284,7 @@ where
         delay: &mut DELAY,
     ) -> Result<(), SPI::Error> {
         // choose full frame/ram
-        self.set_ram_area(spi, delay, 0, 0, WIDTH, HEIGHT)?;
+        self.set_ram_area(spi, delay, 0, 0, WIDTH - 1, HEIGHT - 1)?;
 
         // start from the beginning
         self.set_ram_counter(spi, delay, 0, 0)
@@ -307,7 +307,7 @@ where
         self.interface.cmd_with_data(
             spi,
             Command::SetRamXAddressStartEndPosition,
-            &[((start_x >> 3) + 1) as u8, (end_x >> 3) as u8],
+            &[((start_x >> 3) + 1) as u8, ((end_x + 1) >> 3) as u8],
         )?;
 
         // 2 Databytes: A[7:0] & 0..A[8] for each - start and end
@@ -316,9 +316,9 @@ where
             Command::SetRamYAddressStartEndPosition,
             &[
                 (start_y & 0xff) as u8,
-                ((start_y & 0x100) >> 8) as u8,
+                (((start_y + 1) & 0x100) >> 8) as u8,
                 (end_y & 0xff) as u8,
-                ((end_y & 0x100) >> 8) as u8,
+                (((end_y + 1) & 0x100) >> 8) as u8,
             ],
         )?;
         Ok(())
